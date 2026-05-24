@@ -14,6 +14,8 @@ from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 
 from .document_service import DocumentTextExtractor
+from django.contrib.auth.decorators import login_required
+from rest_framework.permissions import IsAuthenticated
 
 
 class NoteListCreateAPIView(APIView):
@@ -183,3 +185,75 @@ class NoteDocumentUploadAPIView(APIView):
                 {"error": f"Dosya işlenirken hata oluştu: {str(error)}"},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
+class NoteAISummaryAPIView(APIView):
+    """
+    Kullanıcının kendisine ait bir not için AI destekli özet üretir.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, note_id):
+        note = NoteRepository.get_by_id(note_id, owner=request.user)
+
+        if not note:
+            return Response(
+                {"error": "Not bulunamadı."},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        summary = generate_summary(note.content)
+
+        if summary.startswith("Özet oluşturulurken hata oluştu"):
+            return Response(
+                {"error": summary},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+        note.summary = summary
+        note.save(update_fields=["summary", "updated_at"])
+
+        return Response(
+            {
+                "message": "Özet başarıyla oluşturuldu.",
+                "summary": summary,
+                "note": NoteSerializer(note).data
+            },
+            status=status.HTTP_200_OK
+        )
+
+
+class NoteAITagsAPIView(APIView):
+    """
+    Kullanıcının kendisine ait bir not için AI destekli etiket üretir.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, note_id):
+        note = NoteRepository.get_by_id(note_id, owner=request.user)
+
+        if not note:
+            return Response(
+                {"error": "Not bulunamadı."},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        tags = generate_tags(note.content)
+
+        if tags.startswith("Etiket oluşturulurken hata oluştu"):
+            return Response(
+                {"error": tags},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+        note.tags = tags
+        note.save(update_fields=["tags", "updated_at"])
+
+        return Response(
+            {
+                "message": "Etiketler başarıyla oluşturuldu.",
+                "tags": tags,
+                "note": NoteSerializer(note).data
+            },
+            status=status.HTTP_200_OK
+        )            
