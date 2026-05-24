@@ -1,0 +1,292 @@
+{% extends 'notes/base.html' %}
+
+{% block title %}Giriş Yap | NotePilot{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-layout {
+        min-height: calc(100vh - 150px);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(360px, 460px);
+        gap: 28px;
+        align-items: center;
+    }
+
+    .auth-showcase {
+        padding: 42px;
+        min-height: 560px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+    }
+
+    .auth-showcase::after {
+        content: "";
+        position: absolute;
+        right: -130px;
+        top: -120px;
+        width: 420px;
+        height: 420px;
+        border-radius: 999px;
+        background: radial-gradient(circle, rgba(6,182,212,0.38), rgba(124,58,237,0.22), transparent 70%);
+        animation: authOrb 7s ease-in-out infinite alternate;
+    }
+
+    .auth-showcase::before {
+        content: "";
+        position: absolute;
+        left: -90px;
+        bottom: -100px;
+        width: 310px;
+        height: 310px;
+        border-radius: 999px;
+        background: radial-gradient(circle, rgba(124,58,237,0.28), transparent 68%);
+        animation: authFloat 8s ease-in-out infinite;
+    }
+
+    @keyframes authOrb {
+        from { transform: scale(1) rotate(0deg); opacity: .75; }
+        to { transform: scale(1.12) rotate(16deg); opacity: 1; }
+    }
+
+    @keyframes authFloat {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-24px); }
+    }
+
+    .auth-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        width: fit-content;
+        padding: 8px 12px;
+        margin-bottom: 18px;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.10);
+        border: 1px solid rgba(255,255,255,0.16);
+        color: #bae6fd;
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+
+    .auth-title {
+        max-width: 720px;
+        margin: 0 0 18px;
+        font-size: clamp(42px, 6vw, 76px);
+        line-height: .92;
+        letter-spacing: -0.08em;
+        background: linear-gradient(135deg, #fff, #bae6fd 42%, #ddd6fe);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+
+    .auth-subtitle {
+        max-width: 620px;
+        color: var(--muted);
+        line-height: 1.85;
+        font-size: 16px;
+    }
+
+    .auth-feature-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 34px;
+    }
+
+    .auth-feature {
+        padding: 16px;
+        border-radius: 20px;
+        background: rgba(15,23,42,0.38);
+        border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .auth-feature strong {
+        display: block;
+        color: white;
+        margin-bottom: 6px;
+        font-size: 14px;
+    }
+
+    .auth-feature span {
+        display: block;
+        color: rgba(226,232,240,0.70);
+        line-height: 1.55;
+        font-size: 12px;
+    }
+
+    .auth-card {
+        padding: 34px;
+        overflow: hidden;
+    }
+
+    .auth-card::after {
+        content: "";
+        position: absolute;
+        right: -90px;
+        bottom: -100px;
+        width: 250px;
+        height: 250px;
+        border-radius: 999px;
+        background: radial-gradient(circle, rgba(6,182,212,0.20), transparent 70%);
+    }
+
+    .auth-card-header {
+        margin-bottom: 24px;
+    }
+
+    .auth-card-header h1 {
+        margin: 0 0 8px;
+        color: white;
+        font-size: 32px;
+        letter-spacing: -0.06em;
+    }
+
+    .auth-card-header p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.65;
+        font-size: 14px;
+    }
+
+    .auth-form {
+        display: grid;
+        gap: 16px;
+    }
+
+    .field-group {
+        padding: 16px;
+        border-radius: 20px;
+        background: rgba(15,23,42,0.34);
+        border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .field-group label {
+        display: block;
+        margin-bottom: 10px;
+        color: white;
+        font-weight: 900;
+    }
+
+    .auth-actions {
+        display: grid;
+        gap: 12px;
+        margin-top: 4px;
+    }
+
+    .auth-actions .btn {
+        width: 100%;
+    }
+
+    .auth-divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: rgba(226,232,240,0.60);
+        font-size: 12px;
+        font-weight: 800;
+        margin: 6px 0;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: rgba(255,255,255,0.14);
+    }
+
+    .secure-note {
+        margin-top: 20px;
+        padding: 14px;
+        border-radius: 18px;
+        background: rgba(34,197,94,0.10);
+        border: 1px solid rgba(34,197,94,0.18);
+        color: #bbf7d0;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 980px) {
+        .auth-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .auth-showcase {
+            min-height: auto;
+        }
+
+        .auth-feature-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="auth-layout">
+    <div class="card auth-showcase">
+        <div>
+            <div class="auth-eyebrow">✦ NotePilot Güvenli Giriş</div>
+            <h1 class="auth-title">Bilgi alanına tekrar hoş geldin.</h1>
+            <p class="auth-subtitle">
+                Notlarını, AI özetlerini, PDF/TXT içeriklerini ve notlar arası bilgi ağını kişisel hesabın altında güvenle yönet.
+            </p>
+        </div>
+
+        <div class="auth-feature-grid">
+            <div class="auth-feature">
+                <strong>AI Özetleme</strong>
+                <span>Ollama destekli yerel özet ve etiket üretimi.</span>
+            </div>
+            <div class="auth-feature">
+                <strong>Dosya Aktarma</strong>
+                <span>PDF/TXT içeriklerini otomatik nota dönüştür.</span>
+            </div>
+            <div class="auth-feature">
+                <strong>Not Ağı</strong>
+                <span>İlgili notları birbirine bağlayarak bilgi haritası oluştur.</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card auth-card">
+        <div class="auth-card-header">
+            <h1>Giriş Yap</h1>
+            <p>Devam etmek için NotePilot hesabınla giriş yap.</p>
+        </div>
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <div class="field-group">
+                <label for="{{ form.username.id_for_label }}">Kullanıcı Adı</label>
+                {{ form.username }}
+                {{ form.username.errors }}
+            </div>
+
+            <div class="field-group">
+                <label for="{{ form.password.id_for_label }}">Şifre</label>
+                {{ form.password }}
+                {{ form.password.errors }}
+            </div>
+
+            <div class="auth-actions">
+                <button type="submit" class="btn btn-primary">Giriş Yap</button>
+                <div class="auth-divider">veya</div>
+                <a href="/accounts/register/" class="btn btn-light">Yeni Hesap Oluştur</a>
+            </div>
+        </form>
+
+        <div class="secure-note">
+            Hesabına giriş yaptığında yalnızca sana ait notlar listelenir. Kişisel bilgi alanın kullanıcı bazlı korunur.
+        </div>
+    </div>
+</section>
+{% endblock %}

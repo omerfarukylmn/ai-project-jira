@@ -135,6 +135,22 @@ def home(request):
 
 @login_required
 def note_create(request):
+    if request.method == "POST":
+        form = NoteForm(request.POST, request.FILES, user=request.user)
+
+        if form.is_valid():
+            note = form.save(commit=False)
+            note.owner = request.user
+            note.save()
+            form.save_m2m()
+
+            messages.success(request, "Not başarıyla oluşturuldu.")
+            return redirect("home")
+    else:
+        form = NoteForm(user=request.user)
+
+    return render(request, "notes/note_form.html", {"form": form})
+
     if request.method == 'POST':
         form = NoteForm(request.POST, request.FILES)
 
@@ -150,7 +166,29 @@ def note_create(request):
 
     return render(request, 'notes/note_form.html', {'form': form})
 
+@login_required
 def note_detail(request, note_id):
+    note = get_object_or_404(Note, id=note_id, owner=request.user)
+
+    linked_notes = NoteRepository.get_linked_notes(
+        note=note,
+        owner=request.user
+    )
+
+    referenced_by_notes = NoteRepository.get_referenced_by_notes(
+        note=note,
+        owner=request.user
+    )
+
+    return render(
+        request,
+        "notes/note_detail.html",
+        {
+            "note": note,
+            "linked_notes": linked_notes,
+            "referenced_by_notes": referenced_by_notes,
+        }
+    )
     note = get_object_or_404(Note, id=note_id)
     return render(request, 'notes/note_detail.html', {'note': note})
 
@@ -310,3 +348,89 @@ class NoteAITagsAPIView(APIView):
             },
             status=status.HTTP_200_OK
         )            
+        
+class NoteLinkAPIView(APIView):
+    """
+    Kullanıcının kendi notları arasında bağlantı kurmasını sağlar.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, note_id):
+        note = NoteRepository.get_by_id(note_id, owner=request.user)
+
+        if not note:
+            return Response(
+                {"error": "Not bulunamadı."},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        linked_notes = NoteRepository.get_linked_notes(note, owner=request.user)
+        referenced_by_notes = NoteRepository.get_referenced_by_notes(note, owner=request.user)
+
+        return Response(
+            {
+                "linked_notes": NoteSerializer(linked_notes, many=True).data,
+                "referenced_by": NoteSerializer(referenced_by_notes, many=True).data,
+            },
+            status=status.HTTP_200_OK
+        )
+
+    def post(self, request, note_id):
+        target_note_id = request.data.get("target_note_id")
+
+        if not target_note_id:
+            return Response(
+                {"error": "target_note_id alanı zorunludur."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        source_note = NoteRepository.get_by_id(note_id, owner=request.user)
+        target_note = NoteRepository.get_by_id(target_note_id, owner=request.user)
+
+        if not source_note or not target_note:
+            return Response(
+                {"error": "Not bulunamadı."},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        if source_note.id == target_note.id:
+            return Response(
+                {"error": "Bir not kendisine bağlanamaz."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        NoteRepository.add_link(source_note, target_note)
+
+        return Response(
+            {
+                "message": "Not bağlantısı başarıyla oluşturuldu.",
+                "note": NoteSerializer(source_note).data,
+            },
+            status=status.HTTP_200_OK
+        )
+
+    def delete(self, request, note_id):
+        target_note_id = request.data.get("target_note_id")
+
+        if not target_note_id:
+            return Response(
+                {"error": "target_note_id alanı zorunludur."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        source_note = NoteRepository.get_by_id(note_id, owner=request.user)
+        target_note = NoteRepository.get_by_id(target_note_id, owner=request.user)
+
+        if not source_note or not target_note:
+            return Response(
+                {"error": "Not bulunamadı."},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        NoteRepository.remove_link(source_note, target_note)
+
+        return Response(
+            {"message": "Not bağlantısı kaldırıldı."},
+            status=status.HTTP_200_OK
+        )

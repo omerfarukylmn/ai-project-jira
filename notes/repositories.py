@@ -73,3 +73,40 @@ class NoteRepository:
             return notes.order_by("-updated_at")
 
         return notes.order_by("-created_at")
+    
+    @staticmethod
+    def get_linkable_notes(owner, exclude_note_id=None):
+        notes = Note.objects.filter(owner=owner)
+
+        if exclude_note_id:
+            notes = notes.exclude(id=exclude_note_id)
+
+        return notes.order_by("-created_at")
+
+    @staticmethod
+    def add_link(source_note, target_note):
+        source_note.linked_notes.add(target_note)
+        return source_note
+
+    @staticmethod
+    def remove_link(source_note, target_note):
+        source_note.linked_notes.remove(target_note)
+        return source_note
+
+    @staticmethod
+    def get_linked_notes(note, owner=None):
+        notes = note.linked_notes.all()
+
+        if owner is not None:
+            notes = notes.filter(owner=owner)
+
+        return notes
+
+    @staticmethod
+    def get_referenced_by_notes(note, owner=None):
+        notes = note.referenced_by.all()
+
+        if owner is not None:
+            notes = notes.filter(owner=owner)
+
+        return notes
