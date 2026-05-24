@@ -50,27 +50,42 @@
         Daha sonra bu not için yapay zekâ ile otomatik özet üretebilirsin.
     </p>
 
-    <form method="post" class="form-grid">
+    <form method="post" enctype="multipart/form-data" class="form-grid">
         {% csrf_token %}
+
+        {{ form.non_field_errors }}
 
         <div class="field-group">
             <label for="{{ form.title.id_for_label }}">Başlık</label>
             {{ form.title }}
+            {{ form.title.errors }}
         </div>
 
         <div class="field-group">
             <label for="{{ form.content.id_for_label }}">İçerik</label>
             {{ form.content }}
+            {{ form.content.errors }}
+        </div>
+
+        <div class="field-group">
+            <label for="{{ form.document_file.id_for_label }}">PDF/TXT Dosyası Yükle</label>
+            {{ form.document_file }}
+            {{ form.document_file.errors }}
+            <small class="muted">
+                Dosya yüklersen, dosya içeriği otomatik olarak not içeriğine aktarılır.
+            </small>
         </div>
 
         <div class="field-group">
             <label for="{{ form.summary.id_for_label }}">Özet</label>
             {{ form.summary }}
+            {{ form.summary.errors }}
         </div>
 
         <div class="field-group">
             <label for="{{ form.tags.id_for_label }}">Etiketler</label>
             {{ form.tags }}
+            {{ form.tags.errors }}
         </div>
 
         <div class="actions">
