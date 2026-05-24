@@ -56,9 +56,12 @@
         {{ form.non_field_errors }}
 
         <div class="field-group">
-            <label for="{{ form.title.id_for_label }}">Başlık</label>
-            {{ form.title }}
-            {{ form.title.errors }}
+        <label for="{{ form.linked_notes.id_for_label }}">Bağlantılı Notlar</label>
+            {{ form.linked_notes }}
+            {{ form.linked_notes.errors }}
+        <small class="muted">
+            Bu notla ilişkili diğer notları seçebilirsiniz.
+        </small>
         </div>
 
         <div class="field-group">

@@ -14,31 +14,55 @@ class NoteForm(forms.ModelForm):
         })
     )
 
+    linked_notes = forms.ModelMultipleChoiceField(
+        queryset=Note.objects.none(),
+        required=False,
+        label="Bağlantılı Notlar",
+        widget=forms.SelectMultiple(attrs={
+            "size": "5"
+        }),
+        help_text="Bu notla ilişkili diğer notları seçebilirsiniz."
+    )
+
     class Meta:
         model = Note
-        fields = ['title', 'content', 'summary', 'tags', 'document_file']
+        fields = [
+            "title",
+            "content",
+            "document_file",
+            "summary",
+            "tags",
+            "linked_notes",
+        ]
         widgets = {
-            'title': forms.TextInput(attrs={
-                'placeholder': 'Not başlığını giriniz'
+            "title": forms.TextInput(attrs={
+                "placeholder": "Not başlığını giriniz"
             }),
-            'content': forms.Textarea(attrs={
-                'placeholder': 'Not içeriğini yazınız veya PDF/TXT dosyası yükleyiniz',
-                'rows': 8
+            "content": forms.Textarea(attrs={
+                "placeholder": "Not içeriğini yazınız veya PDF/TXT dosyası yükleyiniz",
+                "rows": 8
             }),
-            'summary': forms.Textarea(attrs={
-                'placeholder': 'İsteğe bağlı kısa özet giriniz',
-                'rows': 4
+            "summary": forms.Textarea(attrs={
+                "placeholder": "İsteğe bağlı kısa özet giriniz",
+                "rows": 4
             }),
-            'tags': forms.TextInput(attrs={
-                'placeholder': 'Örn: django, yapay zekâ, proje'
+            "tags": forms.TextInput(attrs={
+                "placeholder": "Örn: django, yapay zekâ, proje"
             }),
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
 
-        # Dosya yüklenirse content otomatik doldurulacağı için content zorunlu olmasın.
         self.fields["content"].required = False
+
+        if user is not None:
+            queryset = Note.objects.filter(owner=user).order_by("-created_at")
+
+            if self.instance and self.instance.pk:
+                queryset = queryset.exclude(id=self.instance.pk)
+
+            self.fields["linked_notes"].queryset = queryset
 
     def clean(self):
         cleaned_data = super().clean()

@@ -101,8 +101,40 @@
         </div>
 
         <div class="info-box">
-            Bu projede özetleme işlemi, ücretli API yerine yerel olarak çalışan Ollama modeli ile yapılmaktadır.
-        </div>
+    <strong>Bağlantılı Notlar</strong>
+
+    {% if linked_notes %}
+        <ul>
+            {% for linked_note in linked_notes %}
+                <li>
+                    <a href="{% url 'note-detail' linked_note.id %}">
+                        {{ linked_note.title }}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Bu not henüz başka bir nota bağlanmamış.</p>
+    {% endif %}
+</div>
+
+<div class="info-box">
+    <strong>Bu Nota Bağlanan Notlar</strong>
+
+    {% if referenced_by_notes %}
+        <ul>
+            {% for referenced_note in referenced_by_notes %}
+                <li>
+                    <a href="{% url 'note-detail' referenced_note.id %}">
+                        {{ referenced_note.title }}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Henüz bu nota bağlantı veren başka bir not yok.</p>
+    {% endif %}
+</div>
     </div>
 </section>
 {% endblock %}

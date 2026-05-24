@@ -5,6 +5,7 @@ from .views import (
     NoteDocumentUploadAPIView,
     NoteAISummaryAPIView,
     NoteAITagsAPIView,
+    NoteLinkAPIView,
     home,
     note_create,
     note_detail,
@@ -23,4 +24,5 @@ urlpatterns = [
     path('api/notes/upload-document/',NoteDocumentUploadAPIView.as_view(),name='note-document-upload'),
     path('api/notes/<int:note_id>/ai-summary/',NoteAISummaryAPIView.as_view(),name='note-ai-summary-api'),
     path('api/notes/<int:note_id>/ai-tags/',NoteAITagsAPIView.as_view(),name='note-ai-tags-api'),
+    path("api/notes/<int:note_id>/links/",NoteLinkAPIView.as_view(),name="note-links-api"),
 ]

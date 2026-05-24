@@ -14,6 +14,14 @@ class Note(models.Model):
     content = models.TextField()
     summary = models.TextField(blank=True, null=True)
     tags = models.CharField(max_length=255, blank=True, null=True)
+
+    linked_notes = models.ManyToManyField(
+        "self",
+        blank=True,
+        symmetrical=False,
+        related_name="referenced_by"
+    )
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
