@@ -1,23 +1,36 @@
+from django.db.models import Q
+
 from .models import Note
 
 
 class NoteRepository:
     @staticmethod
-    def get_all():
-        return Note.objects.all().order_by('-created_at')
+    def get_all(owner=None, sort="newest"):
+        notes = Note.objects.all()
+
+        if owner is not None:
+            notes = notes.filter(owner=owner)
+
+        return NoteRepository._apply_sorting(notes, sort)
 
     @staticmethod
-    def get_by_id(note_id):
-        return Note.objects.filter(id=note_id).first()
+    def get_by_id(note_id, owner=None):
+        notes = Note.objects.filter(id=note_id)
+
+        if owner is not None:
+            notes = notes.filter(owner=owner)
+
+        return notes.first()
 
     @staticmethod
-    def create(**kwargs):
-        return Note.objects.create(**kwargs)
+    def create(owner=None, **kwargs):
+        return Note.objects.create(owner=owner, **kwargs)
 
     @staticmethod
     def update(note, **kwargs):
         for key, value in kwargs.items():
             setattr(note, key, value)
+
         note.save()
         return note
 
@@ -26,13 +39,37 @@ class NoteRepository:
         note.delete()
 
     @staticmethod
-    def search(query=None, tag=None):
-        notes = Note.objects.all().order_by('-created_at')
+    def search(owner=None, query=None, tag=None, sort="newest"):
+        notes = Note.objects.all()
+
+        if owner is not None:
+            notes = notes.filter(owner=owner)
 
         if query:
-            notes = notes.filter(title__icontains=query) | notes.filter(content__icontains=query)
+            notes = notes.filter(
+                Q(title__icontains=query) |
+                Q(content__icontains=query) |
+                Q(summary__icontains=query) |
+                Q(tags__icontains=query)
+            )
 
         if tag:
             notes = notes.filter(tags__icontains=tag)
 
-        return notes
+        return NoteRepository._apply_sorting(notes, sort)
+
+    @staticmethod
+    def _apply_sorting(notes, sort):
+        if sort == "oldest":
+            return notes.order_by("created_at")
+
+        if sort == "title_az":
+            return notes.order_by("title")
+
+        if sort == "title_za":
+            return notes.order_by("-title")
+
+        if sort == "updated":
+            return notes.order_by("-updated_at")
+
+        return notes.order_by("-created_at")

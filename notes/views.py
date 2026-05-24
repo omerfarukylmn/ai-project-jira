@@ -19,6 +19,35 @@ from rest_framework.permissions import IsAuthenticated
 
 
 class NoteListCreateAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        query = request.GET.get("q")
+        tag = request.GET.get("tag")
+        sort = request.GET.get("sort", "newest")
+
+        notes = NoteRepository.search(
+            owner=request.user,
+            query=query,
+            tag=tag,
+            sort=sort
+        )
+
+        serializer = NoteSerializer(notes, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def post(self, request):
+        serializer = NoteSerializer(data=request.data)
+
+        if serializer.is_valid():
+            note = NoteRepository.create(
+                owner=request.user,
+                **serializer.validated_data
+            )
+            return Response(NoteSerializer(note).data, status=status.HTTP_201_CREATED)
+
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
     def get(self, request):
         query = request.GET.get('q')
         tag = request.GET.get('tag')
@@ -68,7 +97,31 @@ class NoteDetailAPIView(APIView):
         return Response({"message": "Not silindi"}, status=status.HTTP_200_OK)
 
 
+@login_required
 def home(request):
+    query = request.GET.get("q", "").strip()
+    tag = request.GET.get("tag", "").strip()
+    sort = request.GET.get("sort", "newest").strip()
+
+    notes = NoteRepository.search(
+        owner=request.user,
+        query=query,
+        tag=tag,
+        sort=sort
+    )
+
+    total_notes = NoteRepository.get_all(owner=request.user).count()
+
+    context = {
+        "notes": notes,
+        "query": query,
+        "tag": tag,
+        "sort": sort,
+        "total_notes": total_notes,
+        "filtered_count": notes.count(),
+    }
+
+    return render(request, "notes/home.html", context)
     query = request.GET.get('q', '')
     notes = Note.objects.all().order_by('-created_at')
 
