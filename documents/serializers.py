@@ -23,3 +23,17 @@ class DocumentSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
         
+class DocumentUploadSerializer(serializers.Serializer):
+    title = serializers.CharField(max_length=255)
+    file = serializers.FileField()
+
+    def validate_file(self, value):
+        allowed_extensions = [".pdf", ".txt"]
+        file_name = value.name.lower()
+
+        if not any(file_name.endswith(ext) for ext in allowed_extensions):
+            raise serializers.ValidationError(
+                "Sadece PDF ve TXT dosyaları yüklenebilir."
+            )
+
+        return value        
