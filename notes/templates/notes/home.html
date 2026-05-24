@@ -48,6 +48,14 @@
     .search-bar input {
         flex: 1;
         min-width: 240px;
+        .search-bar select {
+        min-width: 180px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        font-size: 14px;
+        background: white;
+}
     }
 
     .stats-grid {
@@ -159,15 +167,45 @@
     </div>
 
     <form method="get" class="search-bar">
-        <input type="text" name="q" placeholder="Başlık veya içerikte ara..." value="{{ query }}">
-        <button type="submit" class="btn btn-dark">Ara</button>
-    </form>
+    <input 
+        type="text" 
+        name="q" 
+        placeholder="Başlık, içerik, özet veya etikette ara..." 
+        value="{{ query }}"
+    >
+
+    <input 
+        type="text" 
+        name="tag" 
+        placeholder="Etikete göre filtrele..." 
+        value="{{ tag }}"
+    >
+
+    <select name="sort">
+        <option value="newest" {% if sort == "newest" %}selected{% endif %}>En Yeni</option>
+        <option value="oldest" {% if sort == "oldest" %}selected{% endif %}>En Eski</option>
+        <option value="updated" {% if sort == "updated" %}selected{% endif %}>Son Güncellenen</option>
+        <option value="title_az" {% if sort == "title_az" %}selected{% endif %}>Başlık A-Z</option>
+        <option value="title_za" {% if sort == "title_za" %}selected{% endif %}>Başlık Z-A</option>
+    </select>
+
+    <button type="submit" class="btn btn-dark">Ara</button>
+
+    {% if query or tag or sort != "newest" %}
+        <a href="{% url 'home' %}" class="btn btn-light">Temizle</a>
+    {% endif %}
+</form>
 </section>
 
 <section class="stats-grid">
     <div class="card stat-card">
         <div class="stat-label">Toplam Not Sayısı</div>
-        <div class="stat-value">{{ notes|length }}</div>
+        <div class="stat-value">{{ total_notes }}</div>
+    </div>
+
+    <div class="card stat-card">
+        <div class="stat-label">Listelenen Sonuç</div>
+        <div class="stat-value">{{ filtered_count }}</div>
     </div>
 
     <div class="card stat-card">
