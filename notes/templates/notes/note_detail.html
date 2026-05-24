@@ -122,17 +122,50 @@
     }
 
     .content-box {
-        min-height: 280px;
-    }
+    min-height: 280px;
+    max-height: 420px;
+    display: flex;
+    flex-direction: column;
+}
 
     .content-box p,
     .summary-box p {
-        margin: 0;
-        line-height: 1.95;
-        white-space: pre-line;
-        color: rgba(226,232,240,0.84);
-        font-size: 15px;
-    }
+    margin: 0;
+    line-height: 1.95;
+    white-space: pre-line;
+    color: rgba(226,232,240,0.84);
+    font-size: 15px;
+}
+.content-box p {
+    max-height: 320px;
+    overflow-y: auto;
+    padding-right: 10px;
+}
+
+/* Chrome / Edge / Safari scrollbar */
+.content-box p::-webkit-scrollbar {
+    width: 8px;
+}
+
+.content-box p::-webkit-scrollbar-track {
+    background: rgba(255,255,255,0.08);
+    border-radius: 999px;
+}
+
+.content-box p::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--primary), var(--accent));
+    border-radius: 999px;
+}
+
+.content-box p::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, var(--accent), var(--primary));
+}
+
+/* Firefox */
+.content-box p {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(6,182,212,0.65) rgba(255,255,255,0.08);
+}
 
     .summary-box {
     border-color: rgba(6,182,212,0.20);
