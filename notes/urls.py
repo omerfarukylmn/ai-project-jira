@@ -2,6 +2,7 @@ from django.urls import path
 from .views import (
     NoteListCreateAPIView,
     NoteDetailAPIView,
+    NoteDocumentUploadAPIView,
     home,
     note_create,
     note_detail,
@@ -17,4 +18,5 @@ urlpatterns = [
     path('notes/<int:note_id>/', note_detail, name='note-detail'),
     path('notes/<int:note_id>/ai-summary/', ai_generate_summary, name='ai-summary'),
     path('notes/<int:note_id>/ai-tags/', ai_generate_tags, name='ai-tags'),
+    path('api/notes/upload-document/',NoteDocumentUploadAPIView.as_view(),name='note-document-upload'),
 ]

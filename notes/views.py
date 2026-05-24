@@ -3,12 +3,17 @@ from django.contrib import messages
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
+from django.contrib.auth.decorators import login_required
 
 from .models import Note
 from .forms import NoteForm
 from .repositories import NoteRepository
 from .serializers import NoteSerializer
 from .ai_service import generate_summary, generate_tags
+from rest_framework.parsers import FormParser, MultiPartParser
+from rest_framework.permissions import IsAuthenticated
+
+from .document_service import DocumentTextExtractor
 
 
 class NoteListCreateAPIView(APIView):
@@ -72,18 +77,23 @@ def home(request):
     return render(request, 'notes/home.html', {'notes': notes, 'query': query})
 
 
+
+@login_required
 def note_create(request):
     if request.method == 'POST':
-        form = NoteForm(request.POST)
+        form = NoteForm(request.POST, request.FILES)
+
         if form.is_valid():
-            form.save()
+            note = form.save(commit=False)
+            note.owner = request.user
+            note.save()
+
             messages.success(request, "Not başarıyla oluşturuldu.")
             return redirect('home')
     else:
         form = NoteForm()
 
     return render(request, 'notes/note_form.html', {'form': form})
-
 
 def note_detail(request, note_id):
     note = get_object_or_404(Note, id=note_id)
@@ -118,3 +128,58 @@ def ai_generate_tags(request, note_id):
         messages.success(request, "Etiketler başarıyla oluşturuldu.")
 
     return redirect('note-detail', note_id=note.id)
+class NoteDocumentUploadAPIView(APIView):
+    """
+    PDF/TXT dosyası yükleyerek otomatik not oluşturur.
+    Çıkarılan metin Note.content alanına aktarılır.
+    """
+
+    permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser]
+
+    def post(self, request):
+        title = request.data.get("title")
+        uploaded_file = request.FILES.get("file")
+
+        if not title:
+            return Response(
+                {"error": "Başlık alanı zorunludur."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if not uploaded_file:
+            return Response(
+                {"error": "PDF veya TXT dosyası yüklemelisiniz."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            extracted_text = DocumentTextExtractor.extract_text(uploaded_file)
+
+            note = NoteRepository.create(
+                owner=request.user,
+                title=title,
+                content=extracted_text
+            )
+
+            serializer = NoteSerializer(note)
+
+            return Response(
+                {
+                    "message": "Dosya başarıyla nota dönüştürüldü.",
+                    "note": serializer.data
+                },
+                status=status.HTTP_201_CREATED
+            )
+
+        except ValueError as error:
+            return Response(
+                {"error": str(error)},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        except Exception as error:
+            return Response(
+                {"error": f"Dosya işlenirken hata oluştu: {str(error)}"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
