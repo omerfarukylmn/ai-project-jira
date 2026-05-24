@@ -1,0 +1,334 @@
+{% extends 'notes/base.html' %}
+
+{% block title %}Kayıt Ol | NotePilot{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-layout {
+        min-height: calc(100vh - 150px);
+        display: grid;
+        grid-template-columns: minmax(360px, 470px) minmax(0, 1fr);
+        gap: 28px;
+        align-items: center;
+    }
+
+    .auth-card {
+        padding: 34px;
+        overflow: hidden;
+    }
+
+    .auth-card::after {
+        content: "";
+        position: absolute;
+        right: -90px;
+        top: -100px;
+        width: 270px;
+        height: 270px;
+        border-radius: 999px;
+        background: radial-gradient(circle, rgba(124,58,237,0.30), rgba(6,182,212,0.18), transparent 70%);
+        animation: registerOrb 7s ease-in-out infinite alternate;
+    }
+
+    @keyframes registerOrb {
+        from { transform: scale(1) rotate(0deg); opacity: .7; }
+        to { transform: scale(1.12) rotate(15deg); opacity: 1; }
+    }
+
+    .auth-card-header {
+        margin-bottom: 24px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .auth-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        margin-bottom: 16px;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.10);
+        border: 1px solid rgba(255,255,255,0.16);
+        color: #bae6fd;
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+
+    .auth-card-header h1 {
+        margin: 0 0 10px;
+        color: white;
+        font-size: 34px;
+        letter-spacing: -0.06em;
+    }
+
+    .auth-card-header p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.7;
+        font-size: 14px;
+    }
+
+    .auth-form {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        gap: 15px;
+    }
+
+    .field-group {
+        padding: 15px;
+        border-radius: 20px;
+        background: rgba(15,23,42,0.34);
+        border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .field-group label {
+        display: block;
+        margin-bottom: 9px;
+        color: white;
+        font-weight: 900;
+    }
+
+    .auth-actions {
+        display: grid;
+        gap: 12px;
+        margin-top: 4px;
+    }
+
+    .auth-actions .btn {
+        width: 100%;
+    }
+
+    .auth-divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: rgba(226,232,240,0.60);
+        font-size: 12px;
+        font-weight: 800;
+        margin: 4px 0;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: rgba(255,255,255,0.14);
+    }
+
+    .auth-showcase {
+        min-height: 610px;
+        padding: 42px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+    }
+
+    .auth-showcase::after {
+        content: "";
+        position: absolute;
+        right: -120px;
+        bottom: -130px;
+        width: 420px;
+        height: 420px;
+        border-radius: 999px;
+        background: radial-gradient(circle, rgba(6,182,212,0.34), rgba(124,58,237,0.22), transparent 70%);
+        animation: showcaseFloat 8s ease-in-out infinite alternate;
+    }
+
+    .auth-showcase::before {
+        content: "";
+        position: absolute;
+        left: -90px;
+        top: -100px;
+        width: 310px;
+        height: 310px;
+        border-radius: 999px;
+        background: radial-gradient(circle, rgba(124,58,237,0.28), transparent 68%);
+        animation: showcaseMini 7s ease-in-out infinite;
+    }
+
+    @keyframes showcaseFloat {
+        from { transform: translateY(0) scale(1); opacity: .72; }
+        to { transform: translateY(-22px) scale(1.10); opacity: 1; }
+    }
+
+    @keyframes showcaseMini {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(24px); }
+    }
+
+    .showcase-title {
+        max-width: 720px;
+        margin: 0 0 18px;
+        font-size: clamp(42px, 6vw, 76px);
+        line-height: .92;
+        letter-spacing: -0.08em;
+        background: linear-gradient(135deg, #fff, #bae6fd 42%, #ddd6fe);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+
+    .showcase-subtitle {
+        max-width: 640px;
+        color: var(--muted);
+        line-height: 1.85;
+        font-size: 16px;
+    }
+
+    .timeline {
+        display: grid;
+        gap: 14px;
+        margin-top: 34px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .timeline-item {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 13px;
+        padding: 16px;
+        border-radius: 20px;
+        background: rgba(15,23,42,0.38);
+        border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .timeline-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, rgba(124,58,237,0.86), rgba(6,182,212,0.68));
+        box-shadow: 0 14px 28px rgba(124,58,237,0.20);
+    }
+
+    .timeline-item strong {
+        display: block;
+        color: white;
+        margin-bottom: 5px;
+    }
+
+    .timeline-item span {
+        display: block;
+        color: rgba(226,232,240,0.70);
+        line-height: 1.55;
+        font-size: 13px;
+    }
+
+    .secure-note {
+        margin-top: 18px;
+        padding: 14px;
+        border-radius: 18px;
+        background: rgba(34,197,94,0.10);
+        border: 1px solid rgba(34,197,94,0.18);
+        color: #bbf7d0;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 980px) {
+        .auth-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .auth-showcase {
+            min-height: auto;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="auth-layout">
+    <div class="card auth-card">
+        <div class="auth-card-header">
+            <div class="auth-eyebrow">✦ Yeni Hesap</div>
+            <h1>Kayıt Ol</h1>
+            <p>NotePilot hesabını oluştur ve kişisel bilgi alanını yönetmeye başla.</p>
+        </div>
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <div class="field-group">
+                <label for="{{ form.username.id_for_label }}">Kullanıcı Adı</label>
+                {{ form.username }}
+                {{ form.username.errors }}
+            </div>
+
+            <div class="field-group">
+                <label for="{{ form.email.id_for_label }}">E-posta</label>
+                {{ form.email }}
+                {{ form.email.errors }}
+            </div>
+
+            <div class="field-group">
+                <label for="{{ form.password1.id_for_label }}">Şifre</label>
+                {{ form.password1 }}
+                {{ form.password1.errors }}
+            </div>
+
+            <div class="field-group">
+                <label for="{{ form.password2.id_for_label }}">Şifre Tekrar</label>
+                {{ form.password2 }}
+                {{ form.password2.errors }}
+            </div>
+
+            <div class="auth-actions">
+                <button type="submit" class="btn btn-primary">Hesap Oluştur</button>
+                <div class="auth-divider">veya</div>
+                <a href="/accounts/login/" class="btn btn-light">Zaten Hesabım Var</a>
+            </div>
+        </form>
+
+        <div class="secure-note">
+            Kayıt olduktan sonra oluşturduğun notlar, dosya aktarımları, özetler ve bağlantılar yalnızca senin hesabına bağlı tutulur.
+        </div>
+    </div>
+
+    <div class="card auth-showcase">
+        <div>
+            <div class="auth-eyebrow">✦ AI Knowledge OS</div>
+            <h1 class="showcase-title">Notlarını kişisel bilgi sistemine dönüştür.</h1>
+            <p class="showcase-subtitle">
+                NotePilot ile notlarını oluştur, PDF/TXT içeriklerini aktar, Ollama ile özetlet ve notlar arasında bağlantılar kur.
+            </p>
+        </div>
+
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-icon">1</div>
+                <div>
+                    <strong>Notlarını oluştur</strong>
+                    <span>Manuel içerik gir veya PDF/TXT dosyasından otomatik not üret.</span>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-icon">2</div>
+                <div>
+                    <strong>AI ile zenginleştir</strong>
+                    <span>Yerel Ollama servisiyle özet ve etiket üret.</span>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-icon">3</div>
+                <div>
+                    <strong>Bilgi ağı kur</strong>
+                    <span>İlgili notları birbirine bağlayarak güçlü bir bilgi haritası oluştur.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -6,120 +6,345 @@
 
 <title>{% block title %}NotePilot{% endblock %}</title>
 
-<style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
+<style>
 :root{
-    --primary:#2563eb;
-    --bg:#f8fafc;
-    --text:#0f172a;
-    --muted:#64748b;
-    --border:#e2e8f0;
+    --primary:#7c3aed;
+    --primary-2:#2563eb;
+    --accent:#06b6d4;
+    --success:#22c55e;
+    --danger:#ef4444;
+    --warning:#f59e0b;
+    --bg:#050816;
+    --surface:rgba(255,255,255,0.10);
+    --surface-strong:rgba(255,255,255,0.16);
+    --text:#f8fafc;
+    --text-dark:#0f172a;
+    --muted:#cbd5e1;
+    --muted-dark:#64748b;
+    --border:rgba(255,255,255,0.18);
+    --shadow:0 24px 70px rgba(0,0,0,0.35);
+    --radius:24px;
 }
 
 *{
     box-sizing:border-box;
 }
 
+html{
+    scroll-behavior:smooth;
+}
+
 body{
     margin:0;
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
-    background:var(--bg);
+    min-height:100vh;
+    font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:
+        radial-gradient(circle at 20% 10%, rgba(124,58,237,0.45), transparent 34%),
+        radial-gradient(circle at 85% 18%, rgba(6,182,212,0.35), transparent 30%),
+        radial-gradient(circle at 45% 95%, rgba(37,99,235,0.30), transparent 35%),
+        linear-gradient(135deg,#050816 0%,#0f172a 48%,#111827 100%);
     color:var(--text);
+    overflow-x:hidden;
+}
+
+body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    background-image:
+        linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size:48px 48px;
+    mask-image:linear-gradient(to bottom, rgba(0,0,0,0.9), transparent 85%);
+    z-index:-3;
+}
+
+body::after{
+    content:"";
+    position:fixed;
+    inset:-80px;
+    pointer-events:none;
+    background:
+        radial-gradient(circle at 10% 30%, rgba(255,255,255,0.12) 0 2px, transparent 3px),
+        radial-gradient(circle at 70% 20%, rgba(255,255,255,0.10) 0 1px, transparent 2px),
+        radial-gradient(circle at 90% 65%, rgba(255,255,255,0.12) 0 2px, transparent 3px),
+        radial-gradient(circle at 35% 78%, rgba(255,255,255,0.08) 0 1px, transparent 2px);
+    animation: starDrift 24s linear infinite alternate;
+    opacity:0.8;
+    z-index:-2;
+}
+
+@keyframes starDrift{
+    from{ transform:translate3d(0,0,0) scale(1); }
+    to{ transform:translate3d(28px,-36px,0) scale(1.04); }
+}
+
+.animated-bg{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    overflow:hidden;
+    z-index:-1;
+}
+
+.bubble{
+    position:absolute;
+    width:160px;
+    height:160px;
+    border-radius:999px;
+    background:linear-gradient(135deg, rgba(124,58,237,0.32), rgba(6,182,212,0.18));
+    border:1px solid rgba(255,255,255,0.18);
+    filter:blur(0.2px);
+    box-shadow:0 0 70px rgba(124,58,237,0.25);
+    animation: floatBubble 13s ease-in-out infinite;
+}
+
+.bubble:nth-child(1){ left:5%; top:12%; animation-delay:0s; }
+.bubble:nth-child(2){ right:8%; top:22%; width:110px; height:110px; animation-delay:2s; }
+.bubble:nth-child(3){ left:18%; bottom:8%; width:120px; height:120px; animation-delay:4s; }
+.bubble:nth-child(4){ right:20%; bottom:12%; width:190px; height:190px; animation-delay:1s; }
+.bubble:nth-child(5){ left:48%; top:42%; width:90px; height:90px; animation-delay:6s; }
+
+@keyframes floatBubble{
+    0%,100%{ transform:translateY(0) translateX(0) rotate(0deg); opacity:0.55; }
+    50%{ transform:translateY(-36px) translateX(24px) rotate(14deg); opacity:0.9; }
+}
+
+.app-shell{
+    min-height:100vh;
+    position:relative;
 }
 
 .container{
-    max-width:1100px;
+    max-width:1180px;
     margin:auto;
-    padding:32px 20px;
+    padding:34px 22px 70px;
 }
 
 .navbar{
-    background:white;
-    border-bottom:1px solid var(--border);
+    position:sticky;
+    top:0;
+    z-index:50;
+    padding:14px 20px;
+    backdrop-filter:blur(24px);
+    background:rgba(5,8,22,0.64);
+    border-bottom:1px solid rgba(255,255,255,0.12);
 }
 
 .navbar-inner{
-    max-width:1100px;
+    max-width:1180px;
     margin:auto;
-    padding:16px 20px;
     display:flex;
     justify-content:space-between;
     align-items:center;
+    gap:18px;
 }
 
 .logo{
-    font-weight:700;
-    font-size:20px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-weight:900;
+    font-size:22px;
+    letter-spacing:-0.04em;
     text-decoration:none;
-    color:var(--primary);
+    color:white;
 }
 
-.nav-actions a{
-    text-decoration:none;
-    margin-left:12px;
+.logo-mark{
+    width:42px;
+    height:42px;
+    display:grid;
+    place-items:center;
+    border-radius:15px;
+    background:linear-gradient(135deg,var(--primary),var(--accent));
+    box-shadow:0 12px 30px rgba(124,58,237,0.38);
+}
+
+.logo small{
+    display:block;
+    font-size:11px;
+    letter-spacing:0.08em;
+    color:var(--muted);
+    margin-top:2px;
+    font-weight:700;
+}
+
+.nav-actions{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.nav-user{
+    padding:9px 12px;
+    border-radius:999px;
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.14);
+    color:var(--muted);
+    font-size:13px;
+    font-weight:700;
 }
 
 .card{
-    background:white;
-    border-radius:18px;
+    position:relative;
+    background:linear-gradient(145deg, rgba(255,255,255,0.14), rgba(255,255,255,0.075));
     border:1px solid var(--border);
-    padding:24px;
+    border-radius:var(--radius);
+    padding:26px;
+    box-shadow:var(--shadow);
+    backdrop-filter:blur(24px);
+}
+
+.card::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    pointer-events:none;
+    background:linear-gradient(135deg, rgba(255,255,255,0.18), transparent 45%);
+    opacity:0.8;
+}
+
+.card > *{
+    position:relative;
+    z-index:1;
 }
 
 .page-title{
-    font-size:32px;
-    margin-bottom:10px;
+    margin:0 0 12px;
+    font-size:clamp(32px, 5vw, 58px);
+    line-height:0.96;
+    letter-spacing:-0.07em;
+    color:white;
 }
 
 .page-subtitle{
     color:var(--muted);
+    line-height:1.75;
+    font-size:15px;
+}
+
+.section-title{
+    margin:0 0 12px;
+    color:white;
+    font-size:18px;
+    letter-spacing:-0.03em;
 }
 
 .btn{
-    padding:10px 16px;
-    border-radius:10px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:42px;
+    padding:11px 16px;
+    border-radius:14px;
     text-decoration:none;
-    font-weight:600;
+    font-weight:800;
     font-size:14px;
-    border:none;
+    border:1px solid transparent;
     cursor:pointer;
+    transition:transform .22s ease, box-shadow .22s ease, background .22s ease, border-color .22s ease;
+    white-space:nowrap;
+}
+
+.btn:hover{
+    transform:translateY(-2px);
 }
 
 .btn-primary{
-    background:var(--primary);
+    background:linear-gradient(135deg,var(--primary),var(--primary-2));
     color:white;
+    box-shadow:0 14px 34px rgba(124,58,237,0.34);
 }
 
 .btn-dark{
-    background:#0f172a;
+    background:rgba(15,23,42,0.82);
+    border-color:rgba(255,255,255,0.14);
     color:white;
 }
 
 .btn-light{
-    background:#f1f5f9;
-    color:#0f172a;
+    background:rgba(255,255,255,0.12);
+    border-color:rgba(255,255,255,0.18);
+    color:white;
 }
 
-input,textarea{
+.btn-success{
+    background:linear-gradient(135deg,#22c55e,#14b8a6);
+    color:white;
+    box-shadow:0 14px 34px rgba(34,197,94,0.22);
+}
+
+input, textarea, select{
     width:100%;
-    padding:10px 12px;
-    border-radius:8px;
-    border:1px solid var(--border);
+    padding:13px 14px;
+    border-radius:15px;
+    border:1px solid rgba(255,255,255,0.18);
+    background:rgba(255,255,255,0.10);
+    color:white;
     font-size:14px;
+    outline:none;
+    transition:border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+
+input::placeholder,
+textarea::placeholder{
+    color:rgba(226,232,240,0.58);
+}
+
+input:focus,
+textarea:focus,
+select:focus{
+    border-color:rgba(6,182,212,0.72);
+    box-shadow:0 0 0 4px rgba(6,182,212,0.12);
+    background:rgba(255,255,255,0.14);
 }
 
 textarea{
-    min-height:120px;
+    min-height:150px;
+    resize:vertical;
+}
+
+select option{
+    color:#0f172a;
+}
+
+label{
+    color:white;
+}
+
+.errorlist{
+    margin:8px 0 0;
+    padding:10px 12px;
+    list-style:none;
+    border-radius:12px;
+    background:rgba(239,68,68,0.14);
+    border:1px solid rgba(239,68,68,0.28);
+    color:#fecaca;
+    font-size:13px;
 }
 
 .tag{
-    display:inline-block;
-    background:#eff6ff;
-    color:#1d4ed8;
-    padding:4px 10px;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:rgba(6,182,212,0.13);
+    color:#a5f3fc;
+    border:1px solid rgba(6,182,212,0.22);
+    padding:6px 11px;
     border-radius:999px;
     font-size:12px;
-    margin-bottom:6px;
+    font-weight:800;
+    margin-bottom:8px;
 }
 
 .muted{
@@ -127,21 +352,58 @@ textarea{
 }
 
 .alert{
-    padding:12px 16px;
-    border-radius:10px;
+    padding:14px 16px;
+    border-radius:18px;
     margin-bottom:18px;
+    backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,0.16);
+    animation:slideDown .35s ease both;
+}
+
+@keyframes slideDown{
+    from{ transform:translateY(-10px); opacity:0; }
+    to{ transform:translateY(0); opacity:1; }
 }
 
 .alert-success{
-    background:#dcfce7;
-    color:#166534;
+    background:rgba(34,197,94,0.15);
+    color:#bbf7d0;
 }
 
 .alert-error{
-    background:#fee2e2;
-    color:#991b1b;
+    background:rgba(239,68,68,0.15);
+    color:#fecaca;
 }
 
+.fade-in{
+    animation:fadeUp .55s ease both;
+}
+
+@keyframes fadeUp{
+    from{ opacity:0; transform:translateY(18px); }
+    to{ opacity:1; transform:translateY(0); }
+}
+
+@media (max-width:760px){
+    .navbar-inner{
+        align-items:flex-start;
+        flex-direction:column;
+    }
+
+    .nav-actions{
+        width:100%;
+        justify-content:flex-start;
+    }
+
+    .container{
+        padding:24px 14px 54px;
+    }
+
+    .card{
+        padding:20px;
+        border-radius:20px;
+    }
+}
 </style>
 
 {% block extra_css %}{% endblock %}
@@ -149,30 +411,50 @@ textarea{
 </head>
 
 <body>
+<div class="animated-bg" aria-hidden="true">
+    <span class="bubble"></span>
+    <span class="bubble"></span>
+    <span class="bubble"></span>
+    <span class="bubble"></span>
+    <span class="bubble"></span>
+</div>
 
+<div class="app-shell">
 <header class="navbar">
     <div class="navbar-inner">
-        <a href="{% url 'home' %}" class="logo">NotePilot</a>
+        <a href="{% url 'home' %}" class="logo">
+            <span class="logo-mark">✦</span>
+            <span>
+                NotePilot
+                <small>AI KNOWLEDGE OS</small>
+            </span>
+        </a>
 
         <div class="nav-actions">
-            <a href="{% url 'home' %}" class="btn btn-light">Ana Sayfa</a>
-            <a href="{% url 'note-create' %}" class="btn btn-primary">Yeni Not</a>
+            {% if user.is_authenticated %}
+                <span class="nav-user">Merhaba, {{ user.username }}</span>
+                <a href="{% url 'home' %}" class="btn btn-light">Ana Sayfa</a>
+                <a href="{% url 'note-create' %}" class="btn btn-primary">+ Yeni Not</a>
+                <a href="/accounts/logout/" class="btn btn-dark">Çıkış</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="btn btn-light">Giriş Yap</a>
+                <a href="{% url 'register' %}" class="btn btn-primary">Kayıt Ol</a>
+            {% endif %}
         </div>
     </div>
 </header>
 
-<div class="container">
+<main class="container fade-in">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if message.tags == 'success' %}alert-success{% else %}alert-error{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
 
-{% if messages %}
-    {% for message in messages %}
-        <div class="alert {% if message.tags == 'success' %}alert-success{% else %}alert-error{% endif %}">
-            {{ message }}
-        </div>
-    {% endfor %}
-{% endif %}
-
-{% block content %}{% endblock %}
-
+    {% block content %}{% endblock %}
+</main>
 </div>
 
 </body>

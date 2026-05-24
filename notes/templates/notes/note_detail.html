@@ -4,58 +4,314 @@
 
 {% block extra_css %}
 <style>
+    .detail-hero {
+        margin-bottom: 22px;
+        padding: 30px;
+        overflow: hidden;
+    }
+
+    .detail-hero::after {
+        content: "";
+        position: absolute;
+        right: -70px;
+        top: -90px;
+        width: 260px;
+        height: 260px;
+        border-radius: 999px;
+        background: radial-gradient(circle, rgba(124,58,237,0.34), rgba(6,182,212,0.16), transparent 68%);
+        animation: detailOrb 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes detailOrb {
+        from { transform: scale(1) rotate(0deg); opacity: .75; }
+        to { transform: scale(1.12) rotate(12deg); opacity: 1; }
+    }
+
+    .detail-hero-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 18px;
+        flex-wrap: wrap;
+    }
+
+    .detail-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        margin-bottom: 14px;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.10);
+        border: 1px solid rgba(255,255,255,0.16);
+        color: #bae6fd;
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+
+    .detail-title {
+        max-width: 780px;
+        margin: 0;
+        font-size: clamp(34px, 5vw, 58px);
+        line-height: .98;
+        letter-spacing: -0.07em;
+        background: linear-gradient(135deg, #fff, #bae6fd 45%, #ddd6fe);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+
+    .detail-actions-top {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .detail-meta-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 24px;
+    }
+
+    .meta-mini-card {
+        padding: 14px;
+        border-radius: 18px;
+        background: rgba(15,23,42,0.38);
+        border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .meta-mini-card span {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 800;
+        margin-bottom: 6px;
+    }
+
+    .meta-mini-card strong {
+        color: white;
+        font-size: 14px;
+    }
+
     .detail-layout {
         display: grid;
-        grid-template-columns: 2fr 1fr;
+        grid-template-columns: minmax(0, 2fr) minmax(330px, .9fr);
         gap: 22px;
+        align-items: start;
     }
 
-    .main-card, .side-card {
+    .main-card,
+    .side-card {
         padding: 30px;
+        overflow: hidden;
     }
 
-    .meta-line {
-        margin-top: 10px;
-        color: var(--muted);
-        font-size: 14px;
-        line-height: 1.8;
+    .content-box,
+    .summary-box,
+    .network-box,
+    .ai-status-box {
+        margin-top: 22px;
+        padding: 22px;
+        border-radius: 22px;
+        background: rgba(15,23,42,0.40);
+        border: 1px solid rgba(255,255,255,0.14);
     }
 
-    .content-box, .summary-box {
-        margin-top: 24px;
-        padding: 20px;
-        border-radius: 18px;
-        background: #f8fafc;
-        border: 1px solid var(--border);
+    .content-box {
+        min-height: 280px;
     }
 
-    .content-box p, .summary-box p {
+    .content-box p,
+    .summary-box p {
         margin: 0;
-        line-height: 1.9;
+        line-height: 1.95;
         white-space: pre-line;
-        color: #334155;
+        color: rgba(226,232,240,0.84);
+        font-size: 15px;
+    }
+
+    .summary-box {
+        border-color: rgba(6,182,212,0.20);
+        background: linear-gradient(145deg, rgba(6,182,212,0.12), rgba(124,58,237,0.10));
+    }
+
+    .section-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+
+    .section-title-row h3 {
+        margin: 0;
+        color: white;
+        font-size: 19px;
+        letter-spacing: -0.04em;
+    }
+
+    .section-kicker {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .08em;
+    }
+
+    .side-card {
+        position: sticky;
+        top: 96px;
     }
 
     .action-list {
-        display: flex;
-        flex-direction: column;
+        display: grid;
+        grid-template-columns: 1fr;
         gap: 12px;
         margin-top: 18px;
     }
 
-    .info-box {
-        margin-top: 20px;
-        padding: 16px;
-        border-radius: 16px;
-        background: #eff6ff;
-        border: 1px solid #bfdbfe;
-        color: #1e3a8a;
+    .action-list .btn {
+        width: 100%;
+    }
+
+    .ai-card-title {
+        margin: 0 0 8px;
+        color: white;
+        font-size: 22px;
+        letter-spacing: -0.05em;
+    }
+
+    .ai-card-subtitle {
+        margin: 0;
+        color: var(--muted);
         line-height: 1.7;
         font-size: 14px;
     }
 
-    @media (max-width: 900px) {
+    .ai-status-box {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 14px;
+        align-items: center;
+    }
+
+    .pulse-dot {
+        width: 44px;
+        height: 44px;
+        border-radius: 16px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, rgba(34,197,94,0.78), rgba(6,182,212,0.72));
+        box-shadow: 0 0 0 0 rgba(34,197,94,0.40);
+        animation: pulseDot 2.2s infinite;
+    }
+
+    @keyframes pulseDot {
+        0% { box-shadow: 0 0 0 0 rgba(34,197,94,0.35); }
+        70% { box-shadow: 0 0 0 14px rgba(34,197,94,0); }
+        100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
+    }
+
+    .tag-cloud {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 14px;
+    }
+
+    .tag-chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 7px 11px;
+        border-radius: 999px;
+        background: rgba(6,182,212,0.12);
+        border: 1px solid rgba(6,182,212,0.20);
+        color: #a5f3fc;
+        font-size: 12px;
+        font-weight: 900;
+    }
+
+    .network-list {
+        list-style: none;
+        padding: 0;
+        margin: 14px 0 0;
+        display: grid;
+        gap: 10px;
+    }
+
+    .network-item a {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 12px;
+        border-radius: 16px;
+        text-decoration: none;
+        color: white;
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.12);
+        transition: transform .22s ease, border-color .22s ease, background .22s ease;
+    }
+
+    .network-item a:hover {
+        transform: translateX(4px);
+        border-color: rgba(6,182,212,0.35);
+        background: rgba(255,255,255,0.12);
+    }
+
+    .network-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        flex: 0 0 auto;
+        background: linear-gradient(135deg, rgba(124,58,237,0.85), rgba(6,182,212,0.65));
+    }
+
+    .empty-network {
+        margin: 12px 0 0;
+        color: rgba(226,232,240,0.68);
+        line-height: 1.65;
+        font-size: 14px;
+    }
+
+    .reading-progress {
+        height: 8px;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.10);
+        overflow: hidden;
+        margin-top: 18px;
+    }
+
+    .reading-progress span {
+        display: block;
+        width: 78%;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        animation: progressGlow 2.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes progressGlow {
+        from { filter: brightness(1); }
+        to { filter: brightness(1.35); }
+    }
+
+    @media (max-width: 980px) {
         .detail-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .side-card {
+            position: relative;
+            top: auto;
+        }
+
+        .detail-meta-grid {
             grid-template-columns: 1fr;
         }
     }
@@ -63,78 +319,142 @@
 {% endblock %}
 
 {% block content %}
+<section class="card detail-hero">
+    <div class="detail-hero-top">
+        <div>
+            <div class="detail-badge">✦ NotePilot Bilgi Kartı</div>
+            <h1 class="detail-title">{{ note.title }}</h1>
+
+            {% if note.tags %}
+            <div class="tag-cloud">
+                <span class="tag-chip"># {{ note.tags }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="detail-actions-top">
+            <a href="{% url 'home' %}" class="btn btn-light">← Ana Sayfa</a>
+            <a href="{% url 'note-create' %}" class="btn btn-primary">+ Yeni Not</a>
+        </div>
+    </div>
+
+    <div class="detail-meta-grid">
+        <div class="meta-mini-card">
+            <span>Oluşturulma</span>
+            <strong>{{ note.created_at|date:"d.m.Y H:i" }}</strong>
+        </div>
+        <div class="meta-mini-card">
+            <span>Son Güncelleme</span>
+            <strong>{{ note.updated_at|date:"d.m.Y H:i" }}</strong>
+        </div>
+        <div class="meta-mini-card">
+            <span>AI Durumu</span>
+            <strong>{% if note.summary %}Özet hazır{% else %}Özet bekliyor{% endif %}</strong>
+        </div>
+    </div>
+</section>
+
 <section class="detail-layout">
     <div class="card main-card">
-        {% if note.tags %}
-            <span class="tag">{{ note.tags }}</span>
-        {% endif %}
-
-        <h1 class="page-title" style="margin-top:14px;">{{ note.title }}</h1>
-
-        <div class="meta-line">
-            Oluşturulma: {{ note.created_at|date:"d.m.Y H:i" }}<br>
-            Güncellenme: {{ note.updated_at|date:"d.m.Y H:i" }}
+        <div class="section-title-row">
+            <div>
+                <span class="section-kicker">Ana İçerik</span>
+                <h3>Not İçeriği</h3>
+            </div>
         </div>
 
         <div class="content-box">
-            <h3 class="section-title">Not İçeriği</h3>
             <p>{{ note.content }}</p>
         </div>
 
         <div class="summary-box">
-            <h3 class="section-title">Yapay Zekâ Özeti</h3>
-            <p>{{ note.summary|default:"Bu not için henüz özet oluşturulmadı." }}</p>
+            <div class="section-title-row">
+                <div>
+                    <span class="section-kicker">Ollama AI</span>
+                    <h3>Yapay Zekâ Özeti</h3>
+                </div>
+            </div>
+            <p>{{ note.summary|default:"Bu not için henüz özet oluşturulmadı. Sağ taraftaki AI aksiyonlarından özet oluşturabilirsin." }}</p>
+        </div>
+
+        <div class="network-box">
+            <div class="section-title-row">
+                <div>
+                    <span class="section-kicker">Bilgi Ağı</span>
+                    <h3>Bağlantılı Notlar</h3>
+                </div>
+            </div>
+
+            {% if linked_notes %}
+                <ul class="network-list">
+                    {% for linked_note in linked_notes %}
+                        <li class="network-item">
+                            <a href="{% url 'note-detail' linked_note.id %}">
+                                <span class="network-icon">↗</span>
+                                <span>{{ linked_note.title }}</span>
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="empty-network">Bu not henüz başka bir nota bağlanmamış. Yeni not oluştururken bağlantılı not seçerek bilgi ağı oluşturabilirsin.</p>
+            {% endif %}
+        </div>
+
+        <div class="network-box">
+            <div class="section-title-row">
+                <div>
+                    <span class="section-kicker">Geri Bağlantılar</span>
+                    <h3>Bu Nota Bağlanan Notlar</h3>
+                </div>
+            </div>
+
+            {% if referenced_by_notes %}
+                <ul class="network-list">
+                    {% for referenced_note in referenced_by_notes %}
+                        <li class="network-item">
+                            <a href="{% url 'note-detail' referenced_note.id %}">
+                                <span class="network-icon">↙</span>
+                                <span>{{ referenced_note.title }}</span>
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="empty-network">Henüz bu nota bağlantı veren başka bir not yok.</p>
+            {% endif %}
         </div>
     </div>
 
-    <div class="card side-card">
-        <h3 class="section-title">İşlemler</h3>
-        <p class="page-subtitle">
-            Bu not üzerinde hızlı işlemler gerçekleştirebilirsin.
-        </p>
+    <aside class="card side-card">
+        <div class="ai-status-box">
+            <div class="pulse-dot">✦</div>
+            <div>
+                <h3 class="ai-card-title">AI Asistan Aktif</h3>
+                <p class="ai-card-subtitle">Bu not üzerinde özet ve etiket işlemleri yerel Ollama modeli ile çalışır.</p>
+            </div>
+        </div>
+
+        <div class="reading-progress"><span></span></div>
 
         <div class="action-list">
-            <a href="{% url 'ai-summary' note.id %}" class="btn btn-success">AI ile Özet Oluştur</a>
-            <a href="{% url 'ai-tags' note.id %}" class="btn btn-dark">AI ile Etiket Üret</a>
+            <a href="{% url 'ai-summary' note.id %}" class="btn btn-success">✦ AI ile Özet Oluştur</a>
+            <a href="{% url 'ai-tags' note.id %}" class="btn btn-dark"># AI ile Etiket Üret</a>
             <a href="{% url 'home' %}" class="btn btn-light">Ana Sayfaya Dön</a>
             <a href="{% url 'note-create' %}" class="btn btn-primary">Yeni Not Oluştur</a>
         </div>
 
-        <div class="info-box">
-    <strong>Bağlantılı Notlar</strong>
-
-    {% if linked_notes %}
-        <ul>
-            {% for linked_note in linked_notes %}
-                <li>
-                    <a href="{% url 'note-detail' linked_note.id %}">
-                        {{ linked_note.title }}
-                    </a>
-                </li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <p>Bu not henüz başka bir nota bağlanmamış.</p>
-    {% endif %}
-</div>
-
-<div class="info-box">
-    <strong>Bu Nota Bağlanan Notlar</strong>
-
-    {% if referenced_by_notes %}
-        <ul>
-            {% for referenced_note in referenced_by_notes %}
-                <li>
-                    <a href="{% url 'note-detail' referenced_note.id %}">
-                        {{ referenced_note.title }}
-                    </a>
-                </li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <p>Henüz bu nota bağlantı veren başka bir not yok.</p>
-    {% endif %}
-</div>
-    </div>
+        <div class="network-box">
+            <div class="section-title-row">
+                <div>
+                    <span class="section-kicker">Hızlı Bilgi</span>
+                    <h3>Not Özeti</h3>
+                </div>
+            </div>
+            <p class="empty-network">
+                Bu sayfa; not içeriğini, AI özetini, etiketleri ve notlar arası bağlantıları tek ekranda gösterir.
+            </p>
+        </div>
+    </aside>
 </section>
 {% endblock %}

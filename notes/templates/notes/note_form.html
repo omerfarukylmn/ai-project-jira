@@ -4,101 +4,339 @@
 
 {% block extra_css %}
 <style>
+    .form-page {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr);
+        gap: 24px;
+        align-items: start;
+    }
+
     .form-card {
         padding: 34px;
-        max-width: 920px;
-        margin: 0 auto;
+        overflow: hidden;
+    }
+
+    .form-card::after {
+        content: "";
+        position: absolute;
+        right: -80px;
+        top: -90px;
+        width: 270px;
+        height: 270px;
+        border-radius: 999px;
+        background: radial-gradient(circle, rgba(124,58,237,0.34), rgba(6,182,212,0.18), transparent 68%);
+        animation: formOrb 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes formOrb {
+        from { transform: scale(1) rotate(0deg); opacity: .7; }
+        to { transform: scale(1.13) rotate(12deg); opacity: 1; }
+    }
+
+    .form-header {
+        position: relative;
+        z-index: 1;
+        margin-bottom: 26px;
+    }
+
+    .form-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        margin-bottom: 16px;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.10);
+        border: 1px solid rgba(255,255,255,0.16);
+        color: #bae6fd;
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: .08em;
+        text-transform: uppercase;
     }
 
     .form-grid {
+        position: relative;
+        z-index: 1;
         display: grid;
         grid-template-columns: 1fr;
         gap: 18px;
-        margin-top: 24px;
+    }
+
+    .field-group {
+        padding: 16px;
+        border-radius: 20px;
+        background: rgba(15,23,42,0.34);
+        border: 1px solid rgba(255,255,255,0.12);
     }
 
     .field-group label {
-        display: block;
-        margin-bottom: 8px;
-        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+        font-weight: 900;
+        color: white;
     }
 
-    .helper-box {
-        margin-top: 28px;
-        padding: 18px;
+    .field-help {
+        display: block;
+        margin-top: 9px;
+        color: rgba(226,232,240,0.68);
+        font-size: 12px;
+        line-height: 1.55;
+    }
+
+    .upload-zone {
+        border-style: dashed;
+        border-color: rgba(6,182,212,0.32);
+        background: linear-gradient(145deg, rgba(6,182,212,0.10), rgba(124,58,237,0.08));
+    }
+
+    .upload-mini {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 12px;
+    }
+
+    .upload-icon {
+        width: 48px;
+        height: 48px;
+        display: grid;
+        place-items: center;
+        flex: 0 0 auto;
         border-radius: 18px;
-        background: #f8fafc;
-        border: 1px solid var(--border);
-        color: var(--muted);
-        line-height: 1.7;
+        background: linear-gradient(135deg, rgba(124,58,237,0.85), rgba(6,182,212,0.70));
+        box-shadow: 0 14px 30px rgba(6,182,212,0.16);
+        font-size: 21px;
+    }
+
+    input[type="file"] {
+        padding: 12px;
+        cursor: pointer;
+    }
+
+    input[type="file"]::file-selector-button {
+        border: 0;
+        border-radius: 12px;
+        padding: 10px 13px;
+        margin-right: 12px;
+        color: white;
+        font-weight: 900;
+        cursor: pointer;
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+    }
+
+    select[multiple] {
+        min-height: 138px;
     }
 
     .actions {
-        margin-top: 24px;
         display: flex;
         gap: 12px;
         flex-wrap: wrap;
+        margin-top: 4px;
+    }
+
+    .actions .btn {
+        min-width: 160px;
+    }
+
+    .side-panel {
+        padding: 30px;
+        position: sticky;
+        top: 96px;
+        overflow: hidden;
+    }
+
+    .side-panel::after {
+        content: "";
+        position: absolute;
+        left: -70px;
+        bottom: -90px;
+        width: 230px;
+        height: 230px;
+        border-radius: 999px;
+        background: radial-gradient(circle, rgba(6,182,212,0.24), transparent 68%);
+    }
+
+    .side-title {
+        margin: 0 0 10px;
+        font-size: 28px;
+        letter-spacing: -0.06em;
+        color: white;
+    }
+
+    .side-text {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.75;
+    }
+
+    .feature-list {
+        display: grid;
+        gap: 12px;
+        margin-top: 22px;
+    }
+
+    .feature-item {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 12px;
+        align-items: start;
+        padding: 14px;
+        border-radius: 18px;
+        background: rgba(15,23,42,0.38);
+        border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .feature-icon {
+        width: 36px;
+        height: 36px;
+        display: grid;
+        place-items: center;
+        border-radius: 13px;
+        background: linear-gradient(135deg, rgba(124,58,237,0.82), rgba(6,182,212,0.68));
+    }
+
+    .feature-item strong {
+        display: block;
+        color: white;
+        margin-bottom: 4px;
+    }
+
+    .feature-item span {
+        display: block;
+        color: rgba(226,232,240,0.68);
+        font-size: 13px;
+        line-height: 1.55;
+    }
+
+    .nonfield-errors {
+        border-radius: 18px;
+        overflow: hidden;
+    }
+
+    @media (max-width: 980px) {
+        .form-page {
+            grid-template-columns: 1fr;
+        }
+
+        .side-panel {
+            position: relative;
+            top: auto;
+        }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<section class="card form-card">
-    <h1 class="page-title">Yeni Not Oluştur</h1>
-    <p class="page-subtitle">
-        Başlık, içerik ve isteğe bağlı olarak özet ile etiket alanlarını doldurarak yeni bir not ekleyebilirsin.
-        Daha sonra bu not için yapay zekâ ile otomatik özet üretebilirsin.
-    </p>
-
-    <form method="post" enctype="multipart/form-data" class="form-grid">
-        {% csrf_token %}
-
-        {{ form.non_field_errors }}
-
-        <div class="field-group">
-        <label for="{{ form.linked_notes.id_for_label }}">Bağlantılı Notlar</label>
-            {{ form.linked_notes }}
-            {{ form.linked_notes.errors }}
-        <small class="muted">
-            Bu notla ilişkili diğer notları seçebilirsiniz.
-        </small>
+<section class="form-page">
+    <div class="card form-card">
+        <div class="form-header">
+            <div class="form-eyebrow">✦ Bilgi Ekle</div>
+            <h1 class="page-title">Yeni Not Oluştur</h1>
+            <p class="page-subtitle">
+                İçeriği elle yazabilir, PDF/TXT dosyasından otomatik aktarabilir ve notunu diğer notlarla ilişkilendirebilirsin.
+            </p>
         </div>
 
-        <div class="field-group">
-            <label for="{{ form.content.id_for_label }}">İçerik</label>
-            {{ form.content }}
-            {{ form.content.errors }}
-        </div>
+        <form method="post" enctype="multipart/form-data" class="form-grid">
+            {% csrf_token %}
 
-        <div class="field-group">
-            <label for="{{ form.document_file.id_for_label }}">PDF/TXT Dosyası Yükle</label>
-            {{ form.document_file }}
-            {{ form.document_file.errors }}
-            <small class="muted">
-                Dosya yüklersen, dosya içeriği otomatik olarak not içeriğine aktarılır.
-            </small>
-        </div>
+            {% if form.non_field_errors %}
+                <div class="nonfield-errors">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
 
-        <div class="field-group">
-            <label for="{{ form.summary.id_for_label }}">Özet</label>
-            {{ form.summary }}
-            {{ form.summary.errors }}
-        </div>
+            <div class="field-group">
+                <label for="{{ form.title.id_for_label }}">✍️ Başlık</label>
+                {{ form.title }}
+                {{ form.title.errors }}
+            </div>
 
-        <div class="field-group">
-            <label for="{{ form.tags.id_for_label }}">Etiketler</label>
-            {{ form.tags }}
-            {{ form.tags.errors }}
-        </div>
+            <div class="field-group">
+                <label for="{{ form.content.id_for_label }}">🧠 İçerik</label>
+                {{ form.content }}
+                {{ form.content.errors }}
+                <small class="field-help">İçeriği elle yazabilir veya aşağıdan PDF/TXT dosyası seçerek otomatik doldurabilirsin.</small>
+            </div>
 
-        <div class="actions">
-            <button type="submit" class="btn btn-primary">Notu Kaydet</button>
-            <a href="{% url 'home' %}" class="btn btn-light">Vazgeç</a>
-        </div>
-    </form>
+            <div class="field-group upload-zone">
+                <div class="upload-mini">
+                    <div class="upload-icon">⇧</div>
+                    <div>
+                        <label for="{{ form.document_file.id_for_label }}" style="margin-bottom:4px;">PDF/TXT Dosyası Yükle</label>
+                        <small class="field-help" style="margin-top:0;">Dosya seçersen içerik otomatik olarak Note.content alanına aktarılır.</small>
+                    </div>
+                </div>
+                {{ form.document_file }}
+                {{ form.document_file.errors }}
+            </div>
 
-    <div class="helper-box">
-        <strong>İpucu:</strong> İçeriği ayrıntılı girersen, yapay zekâ daha kaliteli bir özet oluşturur.
+            <div class="field-group">
+                <label for="{{ form.summary.id_for_label }}">✦ Özet</label>
+                {{ form.summary }}
+                {{ form.summary.errors }}
+                <small class="field-help">Boş bırakabilirsin. Detay sayfasında AI ile otomatik özet üretebilirsin.</small>
+            </div>
+
+            <div class="field-group">
+                <label for="{{ form.tags.id_for_label }}"># Etiketler</label>
+                {{ form.tags }}
+                {{ form.tags.errors }}
+                <small class="field-help">Örn: django, yapay zeka, proje, ders notu</small>
+            </div>
+
+            {% if form.linked_notes %}
+            <div class="field-group">
+                <label for="{{ form.linked_notes.id_for_label }}">🔗 Bağlantılı Notlar</label>
+                {{ form.linked_notes }}
+                {{ form.linked_notes.errors }}
+                <small class="field-help">Bu notla ilişkili diğer notları seçerek bilgi ağı oluşturabilirsin.</small>
+            </div>
+            {% endif %}
+
+            <div class="actions">
+                <button type="submit" class="btn btn-primary">Notu Kaydet</button>
+                <a href="{% url 'home' %}" class="btn btn-light">Vazgeç</a>
+            </div>
+        </form>
     </div>
+
+    <aside class="card side-panel">
+        <h2 class="side-title">NotePilot Akışı</h2>
+        <p class="side-text">
+            Bu ekran, not oluşturma sürecini klasik formdan çıkarıp AI destekli bilgi üretim paneline dönüştürür.
+        </p>
+
+        <div class="feature-list">
+            <div class="feature-item">
+                <div class="feature-icon">📄</div>
+                <div>
+                    <strong>PDF/TXT Aktarma</strong>
+                    <span>Dosya içeriği otomatik okunur ve not içeriğine dönüştürülür.</span>
+                </div>
+            </div>
+
+            <div class="feature-item">
+                <div class="feature-icon">✦</div>
+                <div>
+                    <strong>AI Hazır</strong>
+                    <span>Oluşturulan not için detay sayfasında Ollama ile özet ve etiket üretilebilir.</span>
+                </div>
+            </div>
+
+            <div class="feature-item">
+                <div class="feature-icon">🔗</div>
+                <div>
+                    <strong>Not Ağı</strong>
+                    <span>İlgili notları bağlayarak kişisel bilgi haritanı oluşturabilirsin.</span>
+                </div>
+            </div>
+        </div>
+    </aside>
 </section>
 {% endblock %}
