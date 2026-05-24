@@ -155,9 +155,16 @@ textarea{
         <a href="{% url 'home' %}" class="logo">NotePilot</a>
 
         <div class="nav-actions">
-            <a href="{% url 'home' %}" class="btn btn-light">Ana Sayfa</a>
-            <a href="{% url 'note-create' %}" class="btn btn-primary">Yeni Not</a>
-        </div>
+    {% if user.is_authenticated %}
+        <span class="muted">Merhaba, {{ user.username }}</span>
+        <a href="{% url 'home' %}" class="btn btn-light">Ana Sayfa</a>
+        <a href="{% url 'note-create' %}" class="btn btn-primary">Yeni Not</a>
+        <a href="{% url 'logout' %}" class="btn btn-dark">Çıkış</a>
+    {% else %}
+        <a href="{% url 'login' %}" class="btn btn-light">Giriş Yap</a>
+        <a href="{% url 'register' %}" class="btn btn-primary">Kayıt Ol</a>
+    {% endif %}
+</div>
     </div>
 </header>
 

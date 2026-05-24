@@ -1,0 +1,35 @@
+{% extends 'notes/base.html' %}
+
+{% block title %}Giriş Yap | NotePilot{% endblock %}
+
+{% block content %}
+<section class="card form-card">
+    <h1 class="page-title">Giriş Yap</h1>
+    <p class="page-subtitle">
+        Notlarını görüntülemek ve yapay zekâ destekli işlemleri kullanmak için giriş yap.
+    </p>
+
+    <form method="post" class="form-grid">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        <div class="field-group">
+            <label>Kullanıcı Adı</label>
+            {{ form.username }}
+            {{ form.username.errors }}
+        </div>
+
+        <div class="field-group">
+            <label>Şifre</label>
+            {{ form.password }}
+            {{ form.password.errors }}
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn btn-primary">Giriş Yap</button>
+            <a href="{% url 'register' %}" class="btn btn-light">Hesap oluştur</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'notes/base.html' %}
+
+{% block title %}Kayıt Ol | NotePilot{% endblock %}
+
+{% block content %}
+<section class="card form-card">
+    <h1 class="page-title">Kayıt Ol</h1>
+    <p class="page-subtitle">
+        NotePilot hesabı oluşturarak notlarını kişisel hesabın altında güvenli şekilde yönetebilirsin.
+    </p>
+
+    <form method="post" class="form-grid">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        <div class="field-group">
+            <label>Kullanıcı Adı</label>
+            {{ form.username }}
+            {{ form.username.errors }}
+        </div>
+
+        <div class="field-group">
+            <label>E-posta</label>
+            {{ form.email }}
+            {{ form.email.errors }}
+        </div>
+
+        <div class="field-group">
+            <label>Şifre</label>
+            {{ form.password1 }}
+            {{ form.password1.errors }}
+        </div>
+
+        <div class="field-group">
+            <label>Şifre Tekrar</label>
+            {{ form.password2 }}
+            {{ form.password2.errors }}
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn btn-primary">Kayıt Ol</button>
+            <a href="{% url 'login' %}" class="btn btn-light">Zaten hesabım var</a>
+        </div>
+    </form>
+</section>
+{% endblock %}
