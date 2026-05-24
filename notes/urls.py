@@ -3,6 +3,8 @@ from .views import (
     NoteListCreateAPIView,
     NoteDetailAPIView,
     NoteDocumentUploadAPIView,
+    NoteAISummaryAPIView,
+    NoteAITagsAPIView,
     home,
     note_create,
     note_detail,
@@ -19,4 +21,6 @@ urlpatterns = [
     path('notes/<int:note_id>/ai-summary/', ai_generate_summary, name='ai-summary'),
     path('notes/<int:note_id>/ai-tags/', ai_generate_tags, name='ai-tags'),
     path('api/notes/upload-document/',NoteDocumentUploadAPIView.as_view(),name='note-document-upload'),
+    path('api/notes/<int:note_id>/ai-summary/',NoteAISummaryAPIView.as_view(),name='note-ai-summary-api'),
+    path('api/notes/<int:note_id>/ai-tags/',NoteAITagsAPIView.as_view(),name='note-ai-tags-api'),
 ]
