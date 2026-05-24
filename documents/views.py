@@ -7,9 +7,64 @@ from rest_framework.views import APIView
 from .repositories import DocumentRepository
 from .serializers import DocumentSerializer, DocumentUploadSerializer
 from .services import DocumentTextExtractor
+from rest_framework.generics import GenericAPIView
 
 
-class DocumentUploadAPIView(APIView):
+class DocumentUploadAPIView(GenericAPIView):
+    """
+    Kullanıcının PDF/TXT doküman yüklemesini sağlar.
+    Veritabanı işlemleri doğrudan ORM ile değil, DocumentRepository üzerinden yapılır.
+    """
+
+    serializer_class = DocumentUploadSerializer
+    permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser]
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        uploaded_file = serializer.validated_data["file"]
+        title = serializer.validated_data["title"]
+
+        try:
+            file_type = DocumentTextExtractor.get_file_type(uploaded_file.name)
+            extracted_text = DocumentTextExtractor.extract_text(
+                uploaded_file,
+                file_type
+            )
+
+            document = DocumentRepository.create_document(
+                owner=request.user,
+                title=title,
+                file=uploaded_file,
+                file_type=file_type,
+                extracted_text=extracted_text
+            )
+
+            response_serializer = DocumentSerializer(document)
+
+            return Response(
+                {
+                    "message": "Doküman başarıyla yüklendi.",
+                    "document": response_serializer.data
+                },
+                status=status.HTTP_201_CREATED
+            )
+
+        except ValueError as error:
+            return Response(
+                {"error": str(error)},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        except Exception as error:
+            return Response(
+                {"error": f"Doküman yüklenirken hata oluştu: {str(error)}"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
     """
     Kullanıcının PDF/TXT doküman yüklemesini sağlar.
     Veritabanı işlemleri doğrudan ORM ile değil, DocumentRepository üzerinden yapılır.

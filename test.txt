@@ -1,0 +1,1 @@
+Bu bir test dokümanıdır. Yapay zeka destekli özetleme sistemi için kullanılacaktır.
