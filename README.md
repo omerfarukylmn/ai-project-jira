@@ -1,8 +1,8 @@
 # NotePilot — AI Destekli Not/Doküman Özetleme ve Arama Sistemi
 
-NotePilot, kullanıcıların notlarını ve doküman içeriklerini düzenli şekilde saklamasını, arama/filtreleme yapmasını ve uzun metinleri yapay zekâ desteğiyle özetleyebilmesini sağlayan Django tabanlı bir web uygulamasıdır.
+NotePilot, kullanıcıların notlarını ve doküman içeriklerini düzenli şekilde saklamasını, arama/filtreleme yapmasını ve uzun metinleri yapay zeka desteğiyle özetleyebilmesini sağlayan Django tabanlı bir web uygulamasıdır.
 
-Proje; **Django**, **Django REST Framework**, **Django ORM**, **Repository Pattern**, **Ollama**, **PDF/TXT dosya işleme**, **Jira Kanban** ve **GitHub Flow** süreçleri kullanılarak geliştirilmiştir.
+Bu proje; **Django**, **Django REST Framework**, **Django ORM**, **Repository Pattern**, **Ollama**, **PDF/TXT dosya işleme**, **Jira Kanban** ve **GitHub Flow** süreçleri kullanılarak geliştirilmiştir.
 
 ---
 
@@ -13,7 +13,7 @@ Ders notları, teknik dokümanlar, araştırma metinleri ve uzun içerikler zama
 NotePilot klasik bir not uygulamasından farklı olarak:
 
 * PDF/TXT dosyalarından içerik çıkarabilir.
-* Ollama ile yapay zekâ destekli özet ve etiket üretebilir.
+* Ollama ile yapay zeka destekli özet ve etiket üretebilir.
 * Kullanıcıya özel not yönetimi sağlar.
 * Notlar arasında bağlantı kurarak küçük bir bilgi ağı oluşturabilir.
 * REST API üzerinden temel işlemleri destekler.
@@ -161,7 +161,7 @@ http://127.0.0.1:8000/
 
 ## Ollama Kurulumu ve AI Özellikleri
 
-Projede yapay zekâ destekli özetleme ve etiketleme için **Ollama** kullanılmıştır.
+Projede yapay zeka destekli özetleme ve etiketleme için **Ollama** kullanılmıştır.
 
 Ollama servisinin çalışması için ayrı bir terminalde şu komut kullanılabilir:
 
