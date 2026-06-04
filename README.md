@@ -379,3 +379,5 @@ Projede ilerleyen aşamalarda şu geliştirmeler yapılabilir:
 ## Lisans
 
 Bu proje BMÜ326 Yazılım Mühendisliği dersi dönem projesi kapsamında geliştirilmişt
+
+CI/CD automatic deployment verified on Render.
