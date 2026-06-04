@@ -1,0 +1,79 @@
+name: NotePilot CI/CD
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - main
+
+  push:
+    branches:
+      - develop
+      - main
+
+jobs:
+  lint-build-test:
+    name: Lint, Build and Test
+    runs-on: ubuntu-latest
+
+    env:
+      SECRET_KEY: django-ci-secret-key
+      DEBUG: "False"
+      ALLOWED_HOSTS: "127.0.0.1,localhost"
+      CSRF_TRUSTED_ORIGINS: ""
+      OLLAMA_URL: "http://localhost:11434/api/generate"
+      OLLAMA_MODEL: "gemma3"
+      OLLAMA_TIMEOUT: "5"
+      OLLAMA_NUM_CTX: "4096"
+      OLLAMA_CHUNK_CHARS: "2500"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install ruff
+
+      - name: Lint critical Python errors
+        run: |
+          ruff check . --select E9,F63,F7,F82
+
+      - name: Django system check
+        run: |
+          python manage.py check
+
+      - name: Run migrations check
+        run: |
+          python manage.py migrate --no-input
+
+      - name: Collect static files
+        run: |
+          python manage.py collectstatic --no-input
+
+      - name: Run tests
+        run: |
+          python manage.py test
+
+  deploy-production:
+    name: Deploy to Render
+    runs-on: ubuntu-latest
+    needs: lint-build-test
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Trigger Render Deploy Hook
+        run: |
+          curl -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"

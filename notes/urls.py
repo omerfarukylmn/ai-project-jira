@@ -10,6 +10,7 @@ from .views import (
     home,
     note_create,
     note_detail,
+    note_delete,
     ai_generate_summary,
     ai_generate_tags,
 )
@@ -38,7 +39,8 @@ urlpatterns = [
     path("", home, name="home"),
     path("notes/create/", note_create, name="note-create"),
     path("notes/<int:note_id>/", note_detail, name="note-detail"),
-
+    path("notes/<int:note_id>/delete/", note_delete, name="note-delete"),
     path("notes/<int:note_id>/ai-summary/", ai_generate_summary, name="ai-summary"),
     path("notes/<int:note_id>/ai-tags/", ai_generate_tags, name="ai-tags"),
+    
 ]
