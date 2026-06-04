@@ -73,13 +73,12 @@ jobs:
       RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
 
     steps:
-      - name: Check Render Deploy Hook
+      - name: Trigger Render Deploy Hook if exists
         run: |
           if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
-            echo "RENDER_DEPLOY_HOOK_URL secret tanımlı değil. Deploy adımı atlanıyor."
+            echo "RENDER_DEPLOY_HOOK_URL secret tanımlı değil. Render deploy adımı atlandı."
             exit 0
           fi
 
-      - name: Trigger Render Deploy Hook
-        run: |
+          echo "Render deploy hook tetikleniyor..."
           curl -X POST "$RENDER_DEPLOY_HOOK_URL"
