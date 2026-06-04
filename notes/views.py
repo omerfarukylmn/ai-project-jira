@@ -16,7 +16,7 @@ from rest_framework.permissions import IsAuthenticated
 from .document_service import DocumentTextExtractor
 from django.contrib.auth.decorators import login_required
 from rest_framework.permissions import IsAuthenticated
-
+from django.views.decorators.http import require_POST
 
 class NoteListCreateAPIView(APIView):
     permission_classes = [IsAuthenticated]
@@ -77,6 +77,14 @@ class NoteDetailAPIView(APIView):
         serializer = NoteSerializer(note)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
+    def delete(self, request, note_id):
+        note = NoteRepository.get_by_id(
+        note_id=note_id,
+        owner=request.user
+    )
+
+    
+
     def put(self, request, note_id):
         note = NoteRepository.get_by_id(note_id)
         if not note:
@@ -89,7 +97,10 @@ class NoteDetailAPIView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
     def delete(self, request, note_id):
-        note = NoteRepository.get_by_id(note_id)
+        note = NoteRepository.get_by_id(
+        note_id=note_id,
+        owner=request.user
+    )
         if not note:
             return Response({"error": "Not bulunamadı"}, status=status.HTTP_404_NOT_FOUND)
 
@@ -131,7 +142,33 @@ def home(request):
 
     return render(request, 'notes/home.html', {'notes': notes, 'query': query})
 
+@login_required
+@require_POST
+def note_delete(request, note_id):
+    """
+    Kullanıcının kendisine ait bir notu silmesini sağlar.
+    Silme işlemi sadece POST isteği ile yapılır.
+    """
 
+    note = NoteRepository.get_by_id(
+        note_id=note_id,
+        owner=request.user
+    )
+
+    if not note:
+        messages.error(request, "Silinmek istenen not bulunamadı.")
+        return redirect("home")
+
+    note_title = note.title
+
+    NoteRepository.delete(note)
+
+    messages.success(
+        request,
+        f"'{note_title}' başlıklı not başarıyla silindi."
+    )
+
+    return redirect("home")
 
 @login_required
 def note_create(request):
